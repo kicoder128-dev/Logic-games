@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logic Lab: puzzles for curious minds</title>
+  <meta name="claude:search" content="Logic Lab is a collection of six logic and critical-thinking puzzle games for kids and adults, each with easy, medium and hard levels. Players spot number patterns, sort truth-tellers from liars, fill number grids, crack a fruit code, solve balance scales and light up a lamp grid. Bright, friendly cards on a soft lavender background. A brain-training puzzle hub.">
+  <meta name="description" content="Free logic and critical-thinking puzzles for all ages: patterns, deduction, number squares, code breaking and more.">
+  <style>
+/* Logic Lab styles */
+:root {
+  --bg: #f6f4ff;
+  --card: #ffffff;
+  --ink: #2d2a4a;
+  --muted: #6b6890;
+  --line: #e3e0f5;
+  --good: #1e9e6a;
+  --good-bg: #e3f7ee;
+  --bad: #d64545;
+  --bad-bg: #fdeaea;
+  --accent: #6c5ce7;
+  --radius: 16px;
+  --shadow: 0 4px 18px rgba(60, 50, 130, 0.10);
+  font-size: 17px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+#app { max-width: 960px; margin: 0 auto; padding: 16px 16px 48px; }
+h1, h2, h3 { line-height: 1.2; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+.hidden { display: none !important; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 18px; border-radius: 999px; border: 2px solid transparent;
+  font-weight: 700; text-decoration: none; transition: transform .1s, box-shadow .15s, background .15s;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+.btn.ghost { background: var(--card); border-color: var(--line); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .45; }
+.row-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+/* ---------- language ---------- */
+html[lang="ar"] body { font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif; }
+html[lang="ar"] .section-title { letter-spacing: 0; }
+.home-top { display: flex; justify-content: flex-end; }
+.lang-switch {
+  padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); background: var(--card);
+  font-weight: 700; box-shadow: var(--shadow);
+}
+.lang-switch:hover { border-color: var(--accent); }
+
+/* ---------- home ---------- */
+.hero { text-align: center; padding: 24px 8px 8px; }
+.logo { font-size: 56px; }
+.hero h1 { font-size: 2.4rem; letter-spacing: -0.5px; }
+.tagline { color: var(--muted); margin: 8px auto 12px; max-width: 520px; }
+.total { display: inline-block; background: var(--card); border-radius: 999px; padding: 6px 16px; box-shadow: var(--shadow); font-weight: 700; }
+.section-title { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); text-align: center; margin: 24px 0 10px; }
+
+.levels { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.level {
+  display: flex; flex-direction: column; align-items: center; min-width: 120px;
+  padding: 8px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--card);
+  transition: border-color .15s, background .15s;
+}
+.level-name { font-weight: 800; }
+.level-hint { font-size: .78rem; color: var(--muted); }
+.level.active.level-easy { border-color: #1e9e6a; background: #e3f7ee; }
+.level.active.level-medium { border-color: #e1a100; background: #fff4d6; }
+.level.active.level-hard { border-color: #d64545; background: #fdeaea; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+.card {
+  display: flex; gap: 14px; padding: 18px; background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); text-decoration: none; border-top: 6px solid var(--accent);
+  transition: transform .15s, box-shadow .15s;
+}
+.card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(60,50,130,.16); }
+.card-icon { font-size: 40px; line-height: 1; }
+.card h3 { font-size: 1.2rem; margin-bottom: 4px; }
+.card p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+.card-body { flex: 1; display: flex; flex-direction: column; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.skill { font-size: .75rem; font-weight: 700; background: var(--bg); padding: 3px 10px; border-radius: 999px; color: var(--muted); }
+.solved { font-weight: 700; font-size: .9rem; }
+.foot { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 32px; }
+
+/* ---------- game screen ---------- */
+.topbar { display: flex; align-items: center; gap: 12px; padding: 6px 0 12px; }
+.topbar h1 { flex: 1; font-size: 1.5rem; text-align: center; }
+.back { text-decoration: none; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); white-space: nowrap; }
+.badge { font-weight: 800; background: var(--card); padding: 6px 12px; border-radius: 999px; box-shadow: var(--shadow); white-space: nowrap; }
+.game-levels .level { min-width: 96px; padding: 4px 12px; }
+.actions { display: flex; gap: 10px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.howto { background: var(--card); border-radius: var(--radius); padding: 14px 20px; box-shadow: var(--shadow); border-inline-start: 6px solid var(--accent); margin-bottom: 12px; }
+.howto h3 { margin-bottom: 6px; }
+.howto p { margin: 6px 0; }
+.skill-note { color: var(--muted); font-size: .9rem; }
+.status { text-align: center; color: var(--muted); min-height: 1.5em; margin: 8px 0 12px; font-weight: 600; }
+.status.good { color: var(--good); }
+.board { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+
+.feedback { min-height: 1.5em; margin-top: 14px; text-align: center; font-weight: 600; padding: 0; border-radius: 12px; }
+.feedback.good, .feedback.bad { padding: 10px 14px; }
+.feedback.good { background: var(--good-bg); color: var(--good); }
+.feedback.bad { background: var(--bad-bg); color: var(--bad); }
+
+.result { margin-top: 16px; background: var(--card); border-radius: var(--radius); padding: 18px; text-align: center; box-shadow: var(--shadow); animation: pop .3s ease-out; }
+.result.win { border: 3px solid var(--good); }
+.result.lose { border: 3px solid #e1a100; }
+.result-title { font-size: 1.6rem; font-weight: 800; }
+.result p { margin: 8px 0; }
+.result .streak { font-weight: 800; color: #e17055; }
+.result-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+@keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.prompt { text-align: center; font-size: 1.2rem; font-weight: 700; margin: 0 0 14px; }
+.prompt .big { font-size: 1.8rem; vertical-align: middle; }
+.options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 520px; margin: 18px auto 0; }
+.option {
+  padding: 14px 6px; font-size: 1.3rem; font-weight: 800; border-radius: 14px;
+  border: 2px solid var(--line); background: #fbfaff; transition: border-color .15s, transform .1s;
+}
+.option.emoji { font-size: 1.8rem; }
+.option:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+.option.correct { background: var(--good-bg); border-color: var(--good); }
+.option.wrong { background: var(--bad-bg); border-color: var(--bad); }
+
+/* ---------- Next in Line ---------- */
+.seq-wrap { text-align: center; }
+.seq-wrap .btn { margin-top: 14px; }
+.seq { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tile {
+  min-width: 58px; height: 58px; padding: 0 8px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); border-radius: 12px; font-size: 1.4rem; font-weight: 800; border: 2px solid var(--line);
+}
+.seq.emoji .tile { font-size: 1.9rem; }
+.tile.mystery { background: var(--accent); color: #fff; border-color: var(--accent); animation: wobble 1.8s infinite; }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg) scale(1.05); } }
+
+/* ---------- Truth Island ---------- */
+.truth .intro { text-align: center; margin: 0 0 16px; }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.person { background: var(--bg); border-radius: 14px; padding: 14px; border: 3px solid transparent; transition: border-color .2s; }
+.person.flag { border-color: var(--bad); }
+.person-head { display: flex; align-items: center; gap: 8px; }
+.avatar { font-size: 2.2rem; }
+.speech { margin: 10px 0 12px; background: #fff; padding: 10px 12px; border-radius: 12px; font-size: 1.05rem; position: relative; }
+.pill-row { display: flex; gap: 6px; }
+.pill { flex: 1; padding: 8px 4px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-weight: 700; font-size: .92rem; }
+.pill.honest.active { background: var(--good-bg); border-color: var(--good); }
+.pill.trickster.active { background: var(--bad-bg); border-color: var(--bad); }
+
+/* ---------- Number Square ---------- */
+.ns { display: flex; flex-direction: column; align-items: center; }
+.ns-grid { direction: ltr; display: grid; width: min(100%, 440px); aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.cell {
+  border: 1px solid #cfcbe6; background: #fff; font-weight: 800; padding: 0; color: var(--accent);
+  font-size: clamp(1rem, 5vw, 1.7rem); display: flex; align-items: center; justify-content: center;
+}
+.ns-grid.size-9 .cell { font-size: clamp(.9rem, 4vw, 1.35rem); }
+.cell.shade { background: #f3f1ff; }
+.cell.given { color: var(--ink); }
+.cell.edge-r { border-right: 3px solid var(--ink); }
+.cell.edge-b { border-bottom: 3px solid var(--ink); }
+.cell.related { background: #e9e5ff; }
+.cell.same { background: #d6cffc; }
+.cell.selected { background: #ffe58a; }
+.cell.conflict { color: var(--bad); background: var(--bad-bg); }
+.ns-pad { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; max-width: 440px; }
+.padkey { width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #fbfaff; font-size: 1.3rem; font-weight: 800; }
+.padkey:hover { border-color: var(--accent); }
+
+/* ---------- Code Cracker ---------- */
+.cc { max-width: 520px; margin: 0 auto; }
+.legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+.cc-history { display: flex; flex-direction: column; gap: 6px; }
+.cc-row { display: flex; align-items: center; gap: 10px; background: var(--bg); padding: 6px 12px; border-radius: 12px; }
+.cc-row .num { color: var(--muted); font-weight: 700; width: 30px; }
+.cc-guess { flex: 1; font-size: 1.5rem; display: flex; gap: 6px; }
+.cc-res { display: flex; gap: 10px; font-weight: 800; }
+.cc-current { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px 0 10px; flex-wrap: wrap; }
+.slots { display: flex; gap: 8px; }
+.slot { width: 58px; height: 58px; border-radius: 50%; border: 3px dashed var(--line); background: #fff; font-size: 1.8rem; }
+.slot.filled { border-style: solid; border-color: var(--accent); }
+.left { color: var(--muted); font-weight: 700; }
+.palette { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.fruit { width: 54px; height: 54px; border-radius: 14px; border: 2px solid var(--line); background: #fbfaff; font-size: 1.7rem; transition: transform .1s; }
+.fruit:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--accent); }
+.fruit:disabled { opacity: .3; }
+
+/* ---------- Balance Logic ---------- */
+.scales { display: flex; flex-direction: column; gap: 14px; }
+.scale { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+.pan {
+  flex: 1; max-width: 260px; min-height: 64px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center;
+  background: var(--bg); border-bottom: 5px solid #b9a26a; border-radius: 12px 12px 30px 30px; padding: 8px;
+}
+.thing { font-size: 1.9rem; }
+.weight { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 40px; padding: 0 8px; background: #444; color: #fff; border-radius: 8px 8px 4px 4px; font-weight: 800; font-size: 1.15rem; }
+.fulcrum { font-size: 2rem; padding-bottom: 6px; }
+.scales .prompt { margin-top: 10px; }
+.steps { max-width: 620px; margin: 12px auto 0; padding-inline-start: 24px; }
+.steps li { margin: 6px 0; }
+
+/* ---------- Switchboard ---------- */
+.sb { display: flex; flex-direction: column; align-items: center; }
+.sb-grid { direction: ltr; display: grid; gap: 10px; width: min(100%, 400px); aspect-ratio: 1; }
+.lamp { border-radius: 50%; border: 3px solid #b9b4d6; background: radial-gradient(circle at 35% 30%, #8a86a8, #4b4766); transition: background .2s, box-shadow .2s; }
+.lamp.on { border-color: #f5c400; background: radial-gradient(circle at 35% 30%, #fffbe0, #ffd93b 60%, #f5a700); box-shadow: 0 0 18px rgba(255, 200, 0, .7); }
+.lamp.pulse { animation: pulse .25s ease-out; }
+@keyframes pulse { from { transform: scale(.88); } to { transform: scale(1); } }
+.sb-info { margin-top: 14px; color: var(--muted); font-weight: 700; text-align: center; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 560px) {
+  :root { font-size: 16px; }
+  #app { padding: 10px 10px 40px; }
+  .board { padding: 14px; }
+  .topbar h1 { font-size: 1.2rem; }
+  .options { grid-template-columns: repeat(2, 1fr); }
+  .tile { min-width: 46px; height: 46px; font-size: 1.15rem; }
+  .level { min-width: 92px; padding: 6px 10px; }
+  .slot { width: 50px; height: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <noscript>Logic Lab needs JavaScript turned on to play.</noscript>
+
+  <script>
+/* Logic Lab core helpers. Games register themselves with LG.register(game). */
+(function () {
+  'use strict';
+
+  const store = {
+    get(key, fallback) {
+      try {
+        const v = localStorage.getItem('logiclab.' + key);
+        return v == null ? fallback : JSON.parse(v);
+      } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem('logiclab.' + key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+    }
+  };
+
+
+  /* ---------- language ---------- */
+  let lang = store.get('lang', null);
+  if (lang !== 'en' && lang !== 'ar') lang = /^ar\b/i.test(navigator.language || '') ? 'ar' : 'en';
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  }
+  applyLang();
+  function setLang(l) { lang = l; store.set('lang', l); applyLang(); }
+  /* L('English', 'عربي') picks the text for the current language. */
+  function L(en, ar) { return lang === 'ar' ? ar : en; }
+  /* loc({ en, ar }) picks from an object; anything else is returned as is. */
+  function loc(v) { return v && typeof v === 'object' && !Array.isArray(v) && 'en' in v ? (lang in v ? v[lang] : v.en) : v; }
+  /* Keep maths and number runs left-to-right inside Arabic sentences. */
+  function m(s) { return lang === 'ar' ? '⁦' + s + '⁩' : String(s); }
+
+  function h(tag, props) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const key of Object.keys(props)) {
+        const val = props[key];
+        if (val == null || val === false) continue;
+        if (key === 'class') el.className = val;
+        else if (key === 'text') el.textContent = val;
+        else if (key === 'html') el.innerHTML = val;
+        else if (key === 'style' && typeof val === 'object') { for (const sk of Object.keys(val)) { if (sk.startsWith('--')) el.style.setProperty(sk, val[sk]); else el.style[sk] = val[sk]; } }
+        else if (key.startsWith('on') && typeof val === 'function') el.addEventListener(key.slice(2).toLowerCase(), val);
+        else el.setAttribute(key, val === true ? '' : val);
+      }
+    }
+    const kids = Array.prototype.slice.call(arguments, 2);
+    appendKids(el, kids);
+    return el;
+  }
+
+  function appendKids(el, kids) {
+    for (const k of kids) {
+      if (k == null || k === false) continue;
+      if (Array.isArray(k)) appendKids(el, k);
+      else if (k instanceof Node) el.appendChild(k);
+      else el.appendChild(document.createTextNode(String(k)));
+    }
+  }
+
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* Build 4 unique numeric answer options that include the answer. */
+  function numberOptions(answer, extraCandidates) {
+    const set = new Set([answer]);
+    const cands = shuffle((extraCandidates || []).concat([answer + 1, answer - 1, answer + 2, answer - 2, answer + 10, answer * 2]));
+    for (const c of cands) {
+      if (set.size >= 4) break;
+      if (Number.isInteger(c) && c >= 0 && c !== answer) set.add(c);
+    }
+    let off = 3;
+    while (set.size < 4) { set.add(answer + off); off++; }
+    return shuffle(Array.from(set));
+  }
+
+  const games = [];
+  function register(game) { games.push(game); }
+
+  window.LG = { h, randInt, pick, shuffle, numberOptions, store, games, register, L, loc, m, setLang, get lang() { return lang; } };
+})();
+</script>
+  <script>
+/* Next in Line: find the rule behind a sequence and pick what comes next. */
+(function () {
+  'use strict';
+  const { h, randInt, pick, shuffle, numberOptions, L, m } = LG;
+
+  const ROUND = 5;
+  const PASS = 3;
+  const EMOJI_SETS = [
+    ['🍎', '🍌', '🍇', '🍓'], ['🐶', '🐱', '🐸', '🐵'], ['🔴', '🟡', '🔵', '🟢'],
+    ['⭐', '🌙', '☀️', '☁️'], ['🚗', '🚲', '🚀', '⛵'], ['🔺', '🟦', '⚪', '💜']
+  ];
+
+  function addText(n) { return n > 0 ? L('add ' + n, 'أضف ' + n) : L('subtract ' + (-n), 'اطرح ' + (-n)); }
+
+  /* Each generator returns { terms, answer, options, rule }. Rules are built when the puzzle is made, in the current language. */
+  function arithmetic(minStep, maxStep, allowDown) {
+    return function () {
+      const down = allowDown && Math.random() < 0.4;
+      const step = randInt(minStep, maxStep);
+      const start = down ? randInt(step * 6, step * 6 + 20) : randInt(1, 12);
+      const d = down ? -step : step;
+      const terms = []; for (let i = 0; i < 5; i++) terms.push(start + d * i);
+      const answer = start + d * 5;
+      return { terms, answer, options: numberOptions(answer, [answer + d, answer - d]),
+        rule: down ? L('Subtract ' + step + ' each time.', 'اطرح ' + step + ' في كل مرة.') : L('Add ' + step + ' each time.', 'أضف ' + step + ' في كل مرة.') };
+    };
+  }
+
+  function repeating(units) {
+    return function () {
+      const set = pick(EMOJI_SETS);
+      const unit = pick(units);
+      const map = {}; const letters = shuffle(['A', 'B', 'C', 'D']);
+      const symbols = shuffle(set);
+      letters.forEach((l, i) => { map[l] = symbols[i]; });
+      const seq = []; const len = Math.max(7, unit.length * 2 + 1);
+      for (let i = 0; i < len + 1; i++) seq.push(map[unit[i % unit.length]]);
+      const answer = seq.pop();
+      const group = unit.split('').map(l => map[l]).join(' ');
+      return { terms: seq, answer, options: shuffle(set), emoji: true,
+        rule: L('The group ' + group + ' repeats over and over.', 'المجموعة ' + group + ' تتكرر مرة بعد مرة.') };
+    };
+  }
+
+  function geometric() {
+    const r = pick([2, 2, 3]);
+    const start = randInt(1, r === 2 ? 5 : 3);
+    const terms = []; for (let i = 0; i < 5; i++) terms.push(start * Math.pow(r, i));
+    const answer = start * Math.pow(r, 5);
+    const last = terms[4];
+    return { terms, answer, options: numberOptions(answer, [last + (last - terms[3]), answer + last, answer - start]),
+      rule: L('Multiply by ' + r + ' each time.', 'اضرب في ' + r + ' في كل مرة.') };
+  }
+
+  function alternatingAdd() {
+    const a = randInt(1, 6); let b = randInt(1, 6); if (b === a) b = a + 2;
+    const start = randInt(1, 10);
+    const terms = [start];
+    for (let i = 1; i < 6; i++) terms.push(terms[i - 1] + (i % 2 ? a : b));
+    const answer = terms[5] + b; // the 7th step is a "b" step
+    return { terms, answer, options: numberOptions(answer, [terms[5] + a, answer + 1]),
+      rule: L('Add ' + a + ', then add ' + b + ', and keep switching.', 'أضف ' + a + '، ثم أضف ' + b + '، وكرّر ذلك بالتناوب.') };
+  }
+
+  function growingStep() {
+    const s = randInt(1, 3); const start = randInt(1, 10);
+    const terms = [start]; let step = s;
+    for (let i = 1; i < 5; i++) { terms.push(terms[i - 1] + step); step++; }
+    const answer = terms[4] + step;
+    const jumps = m('+' + s + ', +' + (s + 1) + ', +' + (s + 2));
+    return { terms, answer, options: numberOptions(answer, [terms[4] + step - 1, answer + 1]),
+      rule: L('The jump grows by 1 each time: ' + jumps + ' and so on.', 'القفزة تكبر بمقدار 1 في كل مرة: ' + jumps + ' وهكذا.') };
+  }
+
+  function fibonacciLike() {
+    const a = randInt(1, 5), b = randInt(1, 6);
+    const terms = [a, b];
+    for (let i = 2; i < 6; i++) terms.push(terms[i - 1] + terms[i - 2]);
+    const answer = terms[5] + terms[4];
+    return { terms, answer, options: numberOptions(answer, [terms[5] + (terms[5] - terms[4]), answer - 1]),
+      rule: L('Each number is the sum of the two numbers before it.', 'كل عدد هو مجموع العددين اللذين قبله.') };
+  }
+
+  function squares() {
+    const k = randInt(1, 4); const off = pick([0, 0, 1, -1, 2]);
+    const terms = []; for (let i = 0; i < 5; i++) terms.push((k + i) * (k + i) + off);
+    const n = k + 5; const answer = n * n + off;
+    const ex = m(k + '×' + k + ', ' + (k + 1) + '×' + (k + 1));
+    const offText = off === 0 ? '' : L(', then ' + addText(off), '، ثم ' + addText(off));
+    return { terms, answer, options: numberOptions(answer, [terms[4] + (terms[4] - terms[3]), answer + 2]),
+      rule: L('Square the counting numbers (' + ex + ', ...)' + offText + '.', 'اضرب أعداد العدّ في نفسها (' + ex + '، ...)' + offText + '.') };
+  }
+
+  function interleaved() {
+    const a = randInt(1, 9), p = randInt(1, 4), b = randInt(10, 30), q = pick([-3, -2, -1, 2, 3, 5]);
+    const terms = [];
+    for (let i = 0; i < 8; i++) terms.push(i % 2 === 0 ? a + p * (i / 2) : b + q * ((i - 1) / 2));
+    const answer = terms.pop(); // index 7, from the second sequence
+    return { terms, answer, options: numberOptions(answer, [terms[6] + p, answer - q]),
+      rule: L('Two sequences take turns: one adds ' + p + ', the other ' + (q > 0 ? 'adds ' + q : 'subtracts ' + (-q)) + '.',
+        'متتاليتان تتبادلان الأدوار: الأولى تضيف ' + p + '، والثانية ' + (q > 0 ? 'تضيف ' + q : 'تطرح ' + (-q)) + '.') };
+  }
+
+  function doublePlus() {
+    const c = pick([1, 2, -1]); const start = randInt(1, 4);
+    const terms = [start]; for (let i = 1; i < 5; i++) terms.push(terms[i - 1] * 2 + c);
+    const answer = terms[4] * 2 + c;
+    return { terms, answer, options: numberOptions(answer, [terms[4] * 2, answer + 2 * c]),
+      rule: L('Double the number, then ' + addText(c) + '.', 'ضاعف العدد، ثم ' + addText(c) + '.') };
+  }
+
+  function alternatingOps() {
+    const mul = pick([2, 3]); const add = randInt(1, 5); const start = randInt(1, 4);
+    const terms = [start];
+    for (let i = 1; i < 6; i++) terms.push(i % 2 ? terms[i - 1] * mul : terms[i - 1] + add);
+    const answer = terms[5] + add; // the 7th step is an "add" step
+    return { terms, answer, options: numberOptions(answer, [terms[5] * mul, answer + add]),
+      rule: L('Multiply by ' + mul + ', then add ' + add + ', and keep switching.', 'اضرب في ' + mul + '، ثم أضف ' + add + '، وكرّر ذلك بالتناوب.') };
+  }
+
+  const GENERATORS = {
+    easy: [arithmetic(1, 3, false), arithmetic(2, 5, false), repeating(['AB', 'ABC', 'AAB', 'ABB']), repeating(['AB', 'ABC'])],
+    medium: [arithmetic(3, 9, true), geometric, alternatingAdd, growingStep, repeating(['AABC', 'ABCB', 'ABBCC'])],
+    hard: [fibonacciLike, squares, interleaved, doublePlus, alternatingOps, growingStep]
+  };
+
+  function start(ctx) {
+    const gens = GENERATORS[ctx.difficulty];
+    let q = 0, score = 0;
+    let lastGen = null;
+    const statusText = () => L('Question ' + q + ' of ' + ROUND + '  ·  Score ' + score, 'السؤال ' + q + ' من ' + ROUND + '  ·  النقاط ' + score);
+
+    function next() {
+      if (q >= ROUND) {
+        const msg = L('You got ' + score + ' out of ' + ROUND + '.', 'حصلت على ' + score + ' من ' + ROUND + '.');
+        if (score >= PASS) ctx.win({ message: msg + (score === ROUND ? L(' A perfect round!', ' جولة كاملة بلا أخطاء!') : '') });
+        else ctx.lose({ message: msg + L(' Get ' + PASS + ' or more to solve the round. Read the rules shown after each answer, they are the secret.',
+          ' تحتاج إلى ' + PASS + ' أو أكثر لتفوز بالجولة. اقرأ القاعدة التي تظهر بعد كل إجابة، فهي السر.') });
+        return;
+      }
+      let gen; do { gen = pick(gens); } while (gens.length > 1 && gen === lastGen);
+      lastGen = gen;
+      const p = gen();
+      q++;
+      ctx.setStatus(statusText());
+      ctx.board.innerHTML = '';
+
+      const feedback = h('div', { class: 'feedback' });
+      const optButtons = p.options.map(o => h('button', {
+        class: 'option' + (p.emoji ? ' emoji' : ''),
+        text: String(o),
+        onclick: () => choose(o)
+      }));
+      const nextBtn = h('button', { class: 'btn primary hidden', text: q < ROUND ? L('Next question →', 'السؤال التالي ←') : L('See result →', 'شاهد النتيجة ←'), onclick: next });
+
+      ctx.board.appendChild(h('div', { class: 'seq-wrap' },
+        h('p', { class: 'prompt', text: L('What comes next?', 'ما الذي يأتي بعد ذلك؟') }),
+        h('div', { class: 'seq' + (p.emoji ? ' emoji' : '') },
+          p.terms.map(t => h('div', { class: 'tile', text: String(t) })),
+          h('div', { class: 'tile mystery', text: L('?', '؟') })
+        ),
+        h('div', { class: 'options' }, optButtons),
+        feedback,
+        nextBtn
+      ));
+
+      let answered = false;
+      function choose(o) {
+        if (answered) return;
+        answered = true;
+        const right = o === p.answer;
+        if (right) score++;
+        optButtons.forEach(b => {
+          b.disabled = true;
+          if (b.textContent === String(p.answer)) b.classList.add('correct');
+          else if (b.textContent === String(o)) b.classList.add('wrong');
+        });
+        feedback.className = 'feedback ' + (right ? 'good' : 'bad');
+        feedback.textContent = (right ? L('✓ Correct! ', '✓ صحيح! ') : L('✗ The answer was ' + p.answer + '. ', '✗ الإجابة الصحيحة ' + p.answer + '. ')) + L('Rule: ', 'القاعدة: ') + p.rule;
+        ctx.setStatus(statusText());
+        nextBtn.classList.remove('hidden');
+        nextBtn.focus();
+      }
+    }
+    next();
+  }
+
+  LG.register({
+    id: 'sequence',
+    name: { en: 'Next in Line', ar: 'ما التالي؟' },
+    icon: '🔢',
+    color: '#6c5ce7',
+    tagline: { en: 'Spot the hidden rule in a row of numbers or pictures.', ar: 'اكتشف القاعدة المخفية في صف من الأعداد أو الصور.' },
+    skill: { en: 'Pattern finding', ar: 'اكتشاف الأنماط' },
+    howTo: {
+      en: [
+        'Look at the row of numbers or pictures. They follow a secret rule.',
+        'Work out the rule, then pick what comes next.',
+        'Each round has ' + ROUND + ' questions. Get ' + PASS + ' or more right to solve the round. After every answer you will see the rule, so you learn as you go.'
+      ],
+      ar: [
+        'انظر إلى صف الأعداد أو الصور. إنها تتبع قاعدة سرية.',
+        'اكتشف القاعدة، ثم اختر ما يأتي بعدها.',
+        'في كل جولة ' + ROUND + ' أسئلة. أجب عن ' + PASS + ' أو أكثر بشكل صحيح لتفوز بالجولة. بعد كل إجابة سترى القاعدة، فتتعلم وأنت تلعب.'
+      ]
+    },
+    start
+  });
+})();
+</script>
+  <script>
+/* Truth Island: every animal is Honest (always tells the truth) or a Trickster (always lies). Work out who is who. */
+(function () {
+  'use strict';
+  const { h, randInt, pick, shuffle, L, loc } = LG;
+
+  const CAST = [
+    { name: { en: 'Fox', ar: 'الثعلب' }, icon: '🦊' }, { name: { en: 'Bear', ar: 'الدب' }, icon: '🐻' },
+    { name: { en: 'Lion', ar: 'الأسد' }, icon: '🦁' }, { name: { en: 'Rabbit', ar: 'الأرنب' }, icon: '🐰' },
+    { name: { en: 'Frog', ar: 'الضفدع' }, icon: '🐸' }, { name: { en: 'Panda', ar: 'الباندا' }, icon: '🐼' },
+    { name: { en: 'Tiger', ar: 'النمر' }, icon: '🐯' }, { name: { en: 'Koala', ar: 'الكوالا' }, icon: '🐨' }
+  ];
+  const SETTINGS = {
+    easy: { people: 2, pool: ['honest', 'liar', 'same', 'different', 'allHonest'] },
+    medium: { people: 3, pool: ['honest', 'liar', 'same', 'different', 'atLeastOneLiar', 'exactlyOneHonest', 'allHonest'] },
+    hard: { people: 4, pool: ['honest', 'liar', 'same', 'different', 'atLeastOneLiar', 'exactlyK', 'pairSame', 'eitherOr', 'exactlyOneHonest'] }
+  };
+  const AR_COUNT = { 2: 'اثنان فقط منا صادقان.', 3: 'ثلاثة فقط منا صادقون.' };
+
+  function others(i, n) { const o = []; for (let j = 0; j < n; j++) if (j !== i) o.push(j); return o; }
+  function countHonest(a) { return a.filter(Boolean).length; }
+
+  /* Make a random statement for speaker i. f(a) says whether the statement is true for assignment a (true = honest). */
+  function makeStatement(kind, i, n, people) {
+    const N = j => loc(people[j].name);
+    const os = shuffle(others(i, n));
+    const j = os[0], k = os[1];
+    switch (kind) {
+      case 'honest': return { text: L(N(j) + ' always tells the truth.', N(j) + ' يقول الصدق دائمًا.'), f: a => a[j] };
+      case 'liar': return { text: L(N(j) + ' is a Trickster.', N(j) + ' مخادع.'), f: a => !a[j] };
+      case 'same': return { text: L(N(j) + ' and I are the same kind.', 'أنا و' + N(j) + ' من النوع نفسه.'), f: a => a[i] === a[j] };
+      case 'different': return { text: L(N(j) + ' and I are different kinds.', 'أنا و' + N(j) + ' من نوعين مختلفين.'), f: a => a[i] !== a[j] };
+      case 'allHonest': return { text: n === 2 ? L('We are both Honest.', 'كلانا صادق.') : L('We are all Honest.', 'كلنا صادقون.'), f: a => a.every(Boolean) };
+      case 'atLeastOneLiar': return { text: L('At least one of us is a Trickster.', 'واحد منا على الأقل مخادع.'), f: a => a.some(x => !x) };
+      case 'exactlyOneHonest': return { text: L('Exactly one of us is Honest.', 'واحد فقط منا صادق.'), f: a => countHonest(a) === 1 };
+      case 'exactlyK': {
+        const c = randInt(1, n - 1);
+        return { text: L('Exactly ' + c + ' of us ' + (c === 1 ? 'is' : 'are') + ' Honest.', c === 1 ? 'واحد فقط منا صادق.' : AR_COUNT[c]), f: a => countHonest(a) === c };
+      }
+      case 'pairSame': if (k == null) return null; return { text: L(N(j) + ' and ' + N(k) + ' are the same kind.', N(j) + ' و' + N(k) + ' من النوع نفسه.'), f: a => a[j] === a[k] };
+      case 'eitherOr': if (k == null) return null; return { text: L('Exactly one of ' + N(j) + ' and ' + N(k) + ' is Honest.', 'واحد فقط من ' + N(j) + ' و' + N(k) + ' صادق.'), f: a => a[j] !== a[k] };
+    }
+    return null;
+  }
+
+  function allAssignments(n) {
+    const out = [];
+    for (let mask = 0; mask < (1 << n); mask++) { const a = []; for (let i = 0; i < n; i++) a.push(!!(mask & (1 << i))); out.push(a); }
+    return out;
+  }
+
+  function consistent(a, statements) { return statements.every((s, i) => s.f(a) === a[i]); }
+
+  function generate(level) {
+    const cfg = SETTINGS[level];
+    const n = cfg.people;
+    const people = shuffle(CAST).slice(0, n);
+    const all = allAssignments(n);
+    for (let tries = 0; tries < 5000; tries++) {
+      const statements = [];
+      for (let i = 0; i < n; i++) {
+        let s = null;
+        while (!s) s = makeStatement(pick(cfg.pool), i, n, people);
+        statements.push(s);
+      }
+      if (new Set(statements.map(s => s.text)).size < n) continue;
+      const sols = all.filter(a => consistent(a, statements));
+      if (sols.length !== 1) continue;
+      const sol = sols[0];
+      // Avoid boring all-same answers too often.
+      if ((sol.every(Boolean) || sol.every(x => !x)) && Math.random() < 0.7) continue;
+      return { people, statements, solution: sol };
+    }
+    return generate(level);
+  }
+
+  function start(ctx) {
+    const p = generate(ctx.difficulty);
+    const n = p.people.length;
+    const choice = new Array(n).fill(null);
+    let mistakes = 0;
+
+    ctx.setStatus(L('Who is Honest and who is a Trickster? Mark each animal, then check.', 'من الصادق ومن المخادع؟ حدّد نوع كل حيوان، ثم تحقّق.'));
+
+    const cards = p.people.map((person, i) => {
+      const honestBtn = h('button', { class: 'pill honest', text: L('😇 Honest', '😇 صادق'), onclick: () => set(i, true) });
+      const liarBtn = h('button', { class: 'pill trickster', text: L('😈 Trickster', '😈 مخادع'), onclick: () => set(i, false) });
+      const card = h('div', { class: 'person' },
+        h('div', { class: 'person-head' },
+          h('span', { class: 'avatar', 'aria-hidden': 'true', text: person.icon }),
+          h('strong', { text: L(loc(person.name) + ' says:', 'يقول ' + loc(person.name) + ':') })
+        ),
+        h('blockquote', { class: 'speech', text: L('“' + p.statements[i].text + '”', '«' + p.statements[i].text + '»') }),
+        h('div', { class: 'pill-row' }, honestBtn, liarBtn)
+      );
+      return { card, honestBtn, liarBtn };
+    });
+
+    const feedback = h('div', { class: 'feedback' });
+    const checkBtn = h('button', { class: 'btn primary', text: L('Check my answer', 'تحقّق من إجابتي'), onclick: check });
+    const giveUp = h('button', { class: 'btn ghost', text: L('Show solution', 'أظهر الحل'), onclick: reveal });
+
+    ctx.board.appendChild(h('div', { class: 'truth' },
+      h('p', { class: 'intro' },
+        L('On Truth Island, every animal is either ', 'في جزيرة الصدق، كل حيوان إما '), h('b', { text: L('😇 Honest', '😇 صادق') }),
+        L(' (always tells the truth) or a ', ' (يقول الصدق دائمًا) أو '), h('b', { text: L('😈 Trickster', '😈 مخادع') }),
+        L(' (always lies).', ' (يكذب دائمًا).')),
+      h('div', { class: 'people' }, cards.map(c => c.card)),
+      feedback,
+      h('div', { class: 'row-actions' }, checkBtn, giveUp)
+    ));
+
+    function set(i, val) {
+      if (ctx.finished) return;
+      choice[i] = val;
+      cards[i].honestBtn.classList.toggle('active', val === true);
+      cards[i].liarBtn.classList.toggle('active', val === false);
+      cards[i].card.classList.remove('flag');
+      feedback.textContent = ''; feedback.className = 'feedback';
+    }
+
+    function check() {
+      if (ctx.finished) return;
+      if (choice.some(c => c === null)) {
+        feedback.className = 'feedback bad';
+        feedback.textContent = L('Mark every animal as Honest or Trickster first.', 'حدّد نوع كل حيوان أولًا: صادق أو مخادع.');
+        return;
+      }
+      if (consistent(choice, p.statements)) {
+        lock();
+        ctx.win({ message: mistakes === 0
+          ? L('First try. Pure logic!', 'من المحاولة الأولى. منطق خالص!')
+          : L('Solved after ' + mistakes + ' wrong ' + (mistakes === 1 ? 'check' : 'checks') + '. Persistence pays off.', 'عدد المحاولات الخاطئة قبل الحل: ' + mistakes + '. المثابرة تؤتي ثمارها.') });
+        return;
+      }
+      mistakes++;
+      // Find a speaker whose statement doesn't fit the player's choice and explain why.
+      const bad = p.statements.findIndex((s, i) => s.f(choice) !== choice[i]);
+      const who = loc(p.people[bad].name);
+      cards.forEach((c, i) => c.card.classList.toggle('flag', i === bad));
+      feedback.className = 'feedback bad';
+      feedback.textContent = choice[bad]
+        ? L('Not quite. You marked ' + who + ' as Honest, but with your choices ' + who + '’s statement would be false. Honest animals never say false things.',
+            'ليس تمامًا. لقد جعلت ' + who + ' صادقًا، لكن بحسب اختياراتك سيكون كلامه خاطئًا، والصادق لا يقول شيئًا خاطئًا أبدًا.')
+        : L('Not quite. You marked ' + who + ' as a Trickster, but with your choices ' + who + '’s statement would be true. Tricksters never tell the truth.',
+            'ليس تمامًا. لقد جعلت ' + who + ' مخادعًا، لكن بحسب اختياراتك سيكون كلامه صحيحًا، والمخادع لا يقول الصدق أبدًا.');
+    }
+
+    function lock() {
+      cards.forEach(c => { c.honestBtn.disabled = true; c.liarBtn.disabled = true; c.card.classList.remove('flag'); });
+      checkBtn.disabled = true; giveUp.disabled = true;
+    }
+
+    function reveal() {
+      if (ctx.finished) return;
+      p.solution.forEach((v, i) => set(i, v));
+      lock();
+      ctx.lose({ message: L('Here is the only arrangement where every Honest animal tells the truth and every Trickster lies. Tip: try assuming one animal is Honest and follow what that means.',
+        'هذا هو الترتيب الوحيد الذي يقول فيه كل صادق الصدق ويكذب فيه كل مخادع. نصيحة: افترض أن أحد الحيوانات صادق، ثم تتبّع ما يترتب على ذلك.') });
+    }
+  }
+
+  LG.register({
+    id: 'truth',
+    name: { en: 'Truth Island', ar: 'جزيرة الصدق' },
+    icon: '🏝️',
+    color: '#00b894',
+    tagline: { en: 'Some animals always tell the truth, some always lie. Who is who?', ar: 'بعض الحيوانات تقول الصدق دائمًا وبعضها يكذب دائمًا. من هو مَن؟' },
+    skill: { en: 'Deduction', ar: 'الاستنتاج' },
+    howTo: {
+      en: [
+        'Every animal on the island is either Honest (everything they say is true) or a Trickster (everything they say is false).',
+        'Read what each animal says. Mark each one as Honest or Trickster, then press Check.',
+        'There is exactly one answer that works. Tip: pretend one animal is Honest and see if everything still makes sense. If it breaks, they must be a Trickster.'
+      ],
+      ar: [
+        'كل حيوان في الجزيرة إما صادق (كل ما يقوله صحيح) أو مخادع (كل ما يقوله خاطئ).',
+        'اقرأ ما يقوله كل حيوان. حدّد إن كان صادقًا أو مخادعًا، ثم اضغط «تحقّق من إجابتي».',
+        'هناك إجابة واحدة فقط صحيحة. نصيحة: تخيّل أن أحد الحيوانات صادق وانظر هل يبقى كل شيء منطقيًا. إن لم يكن كذلك، فهو مخادع.'
+      ]
+    },
+    start
+  });
+})();
+</script>
+  <script>
+/* Number Square: fill the grid so every row, column and box has each number once. */
+(function () {
+  'use strict';
+  const { h, shuffle, L, m } = LG;
+
+  const SETTINGS = {
+    easy: { br: 2, bc: 2, remove: 9 },     // 4x4
+    medium: { br: 2, bc: 3, remove: 22 },  // 6x6
+    hard: { br: 3, bc: 3, remove: 50 }     // 9x9
+  };
+
+  function solvedGrid(br, bc) {
+    const N = br * bc;
+    const g = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) g.push(((bc * (r % br) + Math.floor(r / br) + c) % N) + 1);
+    // Shuffle digits, rows within bands, bands, columns within stacks, stacks. All keep the grid valid.
+    const digits = shuffle(Array.from({ length: N }, (_, i) => i + 1));
+    const bandOrder = shuffle(Array.from({ length: N / br }, (_, i) => i));
+    const rows = [];
+    for (const b of bandOrder) for (const r of shuffle(Array.from({ length: br }, (_, i) => i))) rows.push(b * br + r);
+    const stackOrder = shuffle(Array.from({ length: N / bc }, (_, i) => i));
+    const cols = [];
+    for (const s of stackOrder) for (const c of shuffle(Array.from({ length: bc }, (_, i) => i))) cols.push(s * bc + c);
+    const out = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) out.push(digits[g[rows[r] * N + cols[c]] - 1]);
+    return out;
+  }
+
+  function candidates(g, idx, N, br, bc) {
+    const r = Math.floor(idx / N), c = idx % N;
+    const used = new Array(N + 1).fill(false);
+    for (let k = 0; k < N; k++) { used[g[r * N + k]] = true; used[g[k * N + c]] = true; }
+    const r0 = r - (r % br), c0 = c - (c % bc);
+    for (let dr = 0; dr < br; dr++) for (let dc = 0; dc < bc; dc++) used[g[(r0 + dr) * N + c0 + dc]] = true;
+    const out = [];
+    for (let v = 1; v <= N; v++) if (!used[v]) out.push(v);
+    return out;
+  }
+
+  function countSolutions(g, N, br, bc, limit) {
+    let best = -1, bestC = null;
+    for (let i = 0; i < g.length; i++) {
+      if (g[i]) continue;
+      const cs = candidates(g, i, N, br, bc);
+      if (cs.length === 0) return 0;
+      if (!bestC || cs.length < bestC.length) { best = i; bestC = cs; if (cs.length === 1) break; }
+    }
+    if (best === -1) return 1;
+    let total = 0;
+    for (const v of bestC) {
+      g[best] = v;
+      total += countSolutions(g, N, br, bc, limit - total);
+      g[best] = 0;
+      if (total >= limit) break;
+    }
+    return total;
+  }
+
+  function generate(level) {
+    const { br, bc, remove } = SETTINGS[level];
+    const N = br * bc;
+    const solution = solvedGrid(br, bc);
+    const puzzle = solution.slice();
+    let removed = 0;
+    for (const idx of shuffle(Array.from({ length: N * N }, (_, i) => i))) {
+      if (removed >= remove) break;
+      const keep = puzzle[idx];
+      puzzle[idx] = 0;
+      if (countSolutions(puzzle.slice(), N, br, bc, 2) === 1) removed++;
+      else puzzle[idx] = keep;
+    }
+    return { N, br, bc, puzzle, solution };
+  }
+
+  function start(ctx) {
+    const p = generate(ctx.difficulty);
+    const { N, br, bc } = p;
+    const values = p.puzzle.slice();
+    const given = p.puzzle.map(v => v !== 0);
+    let selected = given.indexOf(false);
+
+    ctx.setStatus(L('Tap an empty square, then pick a number. Each row, column and coloured box needs 1 to ' + N + ' once.', 'اضغط على مربع فارغ، ثم اختر عددًا. كل صف وعمود وصندوق ملوّن يحتاج إلى الأعداد من 1 إلى ' + N + ' مرة واحدة.'));
+
+    const cells = values.map((v, i) => {
+      const r = Math.floor(i / N), c = i % N;
+      const cls = ['cell'];
+      if (given[i]) cls.push('given');
+      if ((c + 1) % bc === 0 && c < N - 1) cls.push('edge-r');
+      if ((r + 1) % br === 0 && r < N - 1) cls.push('edge-b');
+      if ((Math.floor(r / br) + Math.floor(c / bc)) % 2 === 1) cls.push('shade');
+      return h('button', { class: cls.join(' '), 'aria-label': L('Row ' + (r + 1) + ' column ' + (c + 1), 'الصف ' + (r + 1) + ' العمود ' + (c + 1)), onclick: () => select(i) });
+    });
+
+    const grid = h('div', { class: 'ns-grid size-' + N, style: { gridTemplateColumns: 'repeat(' + N + ', 1fr)' } }, cells);
+    const pad = h('div', { class: 'ns-pad' },
+      Array.from({ length: N }, (_, i) => h('button', { class: 'padkey', text: String(i + 1), onclick: () => put(i + 1) })),
+      h('button', { class: 'padkey erase', text: '⌫', 'aria-label': L('Erase', 'مسح'), onclick: () => put(0) })
+    );
+    const checkBtn = h('button', { class: 'btn ghost', text: L('🔍 Check my progress', '🔍 تحقّق من تقدّمي'), onclick: checkProgress });
+    const feedback = h('div', { class: 'feedback' });
+    ctx.board.appendChild(h('div', { class: 'ns' }, grid, pad, feedback, h('div', { class: 'row-actions' }, checkBtn)));
+
+    function select(i) { if (ctx.finished) return; selected = i; draw(); }
+
+    function put(v) {
+      if (ctx.finished || selected < 0 || given[selected]) return;
+      values[selected] = v;
+      feedback.textContent = ''; feedback.className = 'feedback';
+      draw();
+      if (values.every(x => x) && conflicts().size === 0) {
+        ctx.setStatus(L('Every row, column and box is complete.', 'اكتمل كل صف وعمود وصندوق.'), 'good');
+        ctx.win({ message: L('You filled the ' + N + '×' + N + ' square without a single clash.', 'ملأت المربع ' + m(N + '×' + N) + ' بدون أي تكرار.') });
+      }
+    }
+
+    function conflicts() {
+      const bad = new Set();
+      const groups = [];
+      for (let r = 0; r < N; r++) groups.push(Array.from({ length: N }, (_, c) => r * N + c));
+      for (let c = 0; c < N; c++) groups.push(Array.from({ length: N }, (_, r) => r * N + c));
+      for (let r0 = 0; r0 < N; r0 += br) for (let c0 = 0; c0 < N; c0 += bc) {
+        const g = []; for (let dr = 0; dr < br; dr++) for (let dc = 0; dc < bc; dc++) g.push((r0 + dr) * N + c0 + dc); groups.push(g);
+      }
+      for (const g of groups) {
+        const seen = {};
+        for (const i of g) { const v = values[i]; if (!v) continue; (seen[v] = seen[v] || []).push(i); }
+        for (const k of Object.keys(seen)) if (seen[k].length > 1) seen[k].forEach(i => bad.add(i));
+      }
+      return bad;
+    }
+
+    function checkProgress() {
+      if (ctx.finished) return;
+      const wrong = values.reduce((n, v, i) => n + (v && !given[i] && v !== p.solution[i] ? 1 : 0), 0);
+      const empty = values.filter(v => !v).length;
+      feedback.className = 'feedback ' + (wrong ? 'bad' : 'good');
+      feedback.textContent = wrong
+        ? L(wrong + ' square' + (wrong === 1 ? ' is' : 's are') + ' not right yet. Look for a row, column or box that can only fit one number.',
+            'عدد المربعات غير الصحيحة: ' + wrong + '. ابحث عن صف أو عمود أو صندوق لا يناسبه إلا عدد واحد.')
+        : L('Everything so far is correct. ' + empty + ' square' + (empty === 1 ? '' : 's') + ' to go!',
+            'كل ما كتبته صحيح حتى الآن. المربعات المتبقية: ' + empty + '.');
+    }
+
+    function draw() {
+      const bad = conflicts();
+      const selVal = selected >= 0 ? values[selected] : 0;
+      const sr = Math.floor(selected / N), sc = selected % N;
+      cells.forEach((el, i) => {
+        el.textContent = values[i] ? String(values[i]) : '';
+        const r = Math.floor(i / N), c = i % N;
+        const sameBox = Math.floor(r / br) === Math.floor(sr / br) && Math.floor(c / bc) === Math.floor(sc / bc);
+        el.classList.toggle('selected', i === selected);
+        el.classList.toggle('related', selected >= 0 && i !== selected && (r === sr || c === sc || sameBox));
+        el.classList.toggle('same', !!selVal && values[i] === selVal && i !== selected);
+        el.classList.toggle('conflict', bad.has(i));
+      });
+    }
+
+    function onKey(e) {
+      if (ctx.finished) return;
+      if (/^[1-9]$/.test(e.key) && +e.key <= N) { put(+e.key); e.preventDefault(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { put(0); e.preventDefault(); }
+      else if (e.key.startsWith('Arrow') && selected >= 0) {
+        let r = Math.floor(selected / N), c = selected % N;
+        if (e.key === 'ArrowUp') r = (r + N - 1) % N;
+        if (e.key === 'ArrowDown') r = (r + 1) % N;
+        if (e.key === 'ArrowLeft') c = (c + N - 1) % N;
+        if (e.key === 'ArrowRight') c = (c + 1) % N;
+        select(r * N + c); e.preventDefault();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    draw();
+    return () => document.removeEventListener('keydown', onKey);
+  }
+
+  LG.register({
+    id: 'numbersquare',
+    name: { en: 'Number Square', ar: 'مربع الأعداد' },
+    icon: '🔲',
+    color: '#0984e3',
+    tagline: { en: 'Fill the grid so no number repeats in a row, column or box.', ar: 'املأ الشبكة بحيث لا يتكرر أي عدد في صف أو عمود أو صندوق.' },
+    skill: { en: 'Elimination', ar: 'الاستبعاد' },
+    howTo: { en: [
+      'Easy uses a 4×4 grid with numbers 1 to 4. Medium is 6×6 and Hard is 9×9.',
+      'Every row, every column and every coloured box must contain each number exactly once.',
+      'Tap a square, then tap a number (or type it). Clashing numbers turn red. Every puzzle has exactly one solution, so you never need to guess.'
+    ], ar: [
+      'في المستوى السهل شبكة 4×4 بالأعداد من 1 إلى 4. المتوسط 6×6 والصعب 9×9.',
+      'كل صف وكل عمود وكل صندوق ملوّن يجب أن يحتوي على كل عدد مرة واحدة فقط.',
+      'اضغط على مربع، ثم اضغط على عدد (أو اكتبه). الأعداد المتكررة تتحول إلى اللون الأحمر. لكل لغز حل واحد فقط، فلا تحتاج إلى التخمين أبدًا.'
+    ] },
+    start
+  });
+})();
+</script>
+  <script>
+/* Code Cracker: guess the secret fruit code using the clues from each guess. */
+(function () {
+  'use strict';
+  const { h, randInt, shuffle, L } = LG;
+
+  const SYMBOLS = ['🍎', '🍌', '🍇', '🥝', '🍊', '🍒', '🥥'];
+  const SETTINGS = {
+    easy: { slots: 3, symbols: 4, repeats: false, guesses: 8 },
+    medium: { slots: 4, symbols: 6, repeats: false, guesses: 10 },
+    hard: { slots: 4, symbols: 7, repeats: true, guesses: 9 }
+  };
+
+  function score(secret, guess) {
+    let exact = 0; const sc = {}, gc = {};
+    for (let i = 0; i < secret.length; i++) {
+      if (secret[i] === guess[i]) exact++;
+      else { sc[secret[i]] = (sc[secret[i]] || 0) + 1; gc[guess[i]] = (gc[guess[i]] || 0) + 1; }
+    }
+    let near = 0;
+    for (const k of Object.keys(gc)) near += Math.min(gc[k], sc[k] || 0);
+    return { exact, near };
+  }
+
+  function start(ctx) {
+    const cfg = SETTINGS[ctx.difficulty];
+    const palette = SYMBOLS.slice(0, cfg.symbols);
+    let secret;
+    if (cfg.repeats) { secret = []; for (let i = 0; i < cfg.slots; i++) secret.push(palette[randInt(0, palette.length - 1)]); }
+    else secret = shuffle(palette).slice(0, cfg.slots);
+
+    let guess = new Array(cfg.slots).fill(null);
+    const history = [];
+
+    ctx.setStatus(L('Find the secret code of ' + cfg.slots + ' fruits. ' + (cfg.repeats ? 'A fruit can appear more than once.' : 'Each fruit appears at most once.'),
+      'اكتشف الرمز السري المكوّن من ' + cfg.slots + ' فواكه. ' + (cfg.repeats ? 'قد تظهر الفاكهة الواحدة أكثر من مرة.' : 'كل فاكهة تظهر مرة واحدة على الأكثر.')));
+
+    const historyEl = h('div', { class: 'cc-history' });
+    const slotEls = guess.map((_, i) => h('button', { class: 'slot', 'aria-label': L('Slot ' + (i + 1), 'الخانة ' + (i + 1)), onclick: () => clearSlot(i) }));
+    const paletteEls = palette.map(s => h('button', { class: 'fruit', text: s, onclick: () => add(s) }));
+    const submitBtn = h('button', { class: 'btn primary', text: L('Try this code', 'جرّب هذا الرمز'), onclick: submit });
+    const left = h('span', { class: 'left' });
+    const feedback = h('div', { class: 'feedback' });
+
+    ctx.board.appendChild(h('div', { class: 'cc' },
+      h('div', { class: 'legend' },
+        h('span', {}, L('🎯 = right fruit, right spot', '🎯 = فاكهة صحيحة في مكان صحيح')),
+        h('span', {}, L('🔄 = right fruit, wrong spot', '🔄 = فاكهة صحيحة في مكان خطأ'))
+      ),
+      historyEl,
+      h('div', { class: 'cc-current' }, h('div', { class: 'slots' }, slotEls), left),
+      h('div', { class: 'palette' }, paletteEls),
+      feedback,
+      h('div', { class: 'row-actions' }, submitBtn)
+    ));
+
+    function draw() {
+      slotEls.forEach((el, i) => { el.textContent = guess[i] || ''; el.classList.toggle('filled', !!guess[i]); });
+      paletteEls.forEach(el => { el.disabled = !cfg.repeats && guess.includes(el.textContent); });
+      submitBtn.disabled = guess.some(g => !g);
+      const remaining = cfg.guesses - history.length;
+      left.textContent = L(remaining + ' ' + (remaining === 1 ? 'try' : 'tries') + ' left', 'المحاولات المتبقية: ' + remaining);
+    }
+
+    function add(s) {
+      if (ctx.finished) return;
+      const i = guess.indexOf(null);
+      if (i === -1) return;
+      if (!cfg.repeats && guess.includes(s)) return;
+      guess[i] = s; feedback.textContent = ''; feedback.className = 'feedback'; draw();
+    }
+    function clearSlot(i) { if (ctx.finished) return; guess[i] = null; draw(); }
+
+    function submit() {
+      if (ctx.finished || guess.some(g => !g)) return;
+      const key = guess.join('');
+      if (history.some(x => x.guess.join('') === key)) {
+        feedback.className = 'feedback bad'; feedback.textContent = L('You already tried that code. Use the clues to try something new.', 'جرّبت هذا الرمز من قبل. استخدم الأدلة لتجرّب شيئًا جديدًا.'); return;
+      }
+      const res = score(secret, guess);
+      history.push({ guess: guess.slice(), res });
+      historyEl.appendChild(h('div', { class: 'cc-row' },
+        h('span', { class: 'num', text: '#' + history.length }),
+        h('span', { class: 'cc-guess' }, guess.map(g => h('span', { text: g }))),
+        h('span', { class: 'cc-res' },
+          h('span', { class: 'hit', title: L('Right fruit, right spot', 'فاكهة صحيحة في مكان صحيح'), text: '🎯 ' + res.exact }),
+          h('span', { class: 'near', title: L('Right fruit, wrong spot', 'فاكهة صحيحة في مكان خطأ'), text: '🔄 ' + res.near })
+        )
+      ));
+      if (res.exact === cfg.slots) {
+        guess = secret.slice(); draw(); lock();
+        ctx.win({ message: L('You cracked the code ' + secret.join(' ') + ' in ' + history.length + ' ' + (history.length === 1 ? 'try' : 'tries') + '.', 'فككت الرمز ' + secret.join(' ') + '. عدد المحاولات: ' + history.length + '.') });
+        return;
+      }
+      if (history.length >= cfg.guesses) {
+        lock();
+        ctx.lose({ message: L('The secret code was ' + secret.join(' ') + '. Tip: change one fruit at a time to see which clue moves.', 'الرمز السري كان ' + secret.join(' ') + '. نصيحة: غيّر فاكهة واحدة في كل مرة لترى أي دليل يتغيّر.') });
+        return;
+      }
+      if (res.exact === 0 && res.near === 0) {
+        feedback.className = 'feedback'; feedback.textContent = L('None of those fruits are in the code. That is useful to know!', 'لا توجد أي من هذه الفواكه في الرمز. هذه معلومة مفيدة!');
+      }
+      // Keep the guess so the player can tweak it.
+      draw();
+    }
+
+    function lock() {
+      paletteEls.forEach(el => { el.disabled = true; });
+      slotEls.forEach(el => { el.disabled = true; });
+      submitBtn.disabled = true;
+    }
+
+    draw();
+  }
+
+  LG.register({
+    id: 'codecracker',
+    name: { en: 'Code Cracker', ar: 'كاسر الرموز' },
+    icon: '🔐',
+    color: '#e17055',
+    tagline: { en: 'Use clues from every guess to unlock the secret fruit code.', ar: 'استخدم أدلة كل محاولة لتفتح رمز الفواكه السري.' },
+    skill: { en: 'Hypothesis testing', ar: 'اختبار الفرضيات' },
+    howTo: { en: [
+      'A secret code made of fruits is hidden. Fill the slots with fruits and press "Try this code".',
+      '🎯 tells you how many fruits are the right fruit in the right spot. 🔄 tells you how many are in the code but in a different spot. The clues do not say which ones!',
+      'Tap a slot to empty it. Your last guess stays in place so you can change one fruit at a time and compare the clues.'
+    ], ar: [
+      'هناك رمز سري مكوّن من فواكه. املأ الخانات بالفواكه واضغط «جرّب هذا الرمز».',
+      '🎯 يخبرك بعدد الفواكه الصحيحة في المكان الصحيح. 🔄 يخبرك بعدد الفواكه الموجودة في الرمز لكن في مكان آخر. الأدلة لا تقول أي فاكهة هي المقصودة!',
+      'اضغط على خانة لتفرغها. تبقى محاولتك الأخيرة في مكانها لتغيّر فاكهة واحدة في كل مرة وتقارن الأدلة.'
+    ] },
+    start
+  });
+})();
+</script>
+  <script>
+/* Balance Logic: use balanced scales to work out how much a mystery item weighs. */
+(function () {
+  'use strict';
+  const { h, randInt, pick, shuffle, numberOptions, L, m } = LG;
+
+  const ITEMS = ['🍓', '🍋', '🍎', '🍍', '🍉', '🥥', '🎃'];
+  const SETTINGS = {
+    easy: { items: 2, multiLeft: false, extra: false, maxRight: 3 },
+    medium: { items: 3, multiLeft: true, extra: false, maxRight: 3 },
+    hard: { items: 4, multiLeft: true, extra: true, maxRight: 4 }
+  };
+
+  /* A side is a list of { item: index | 'w', count, weight? } */
+  function generate(level) {
+    const cfg = SETTINGS[level];
+    const icons = shuffle(ITEMS).slice(0, cfg.items);
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const w = [];
+      const facts = [];
+      // Base fact: some copies of item 0 balance a number block.
+      const baseCount = level === 'easy' ? 1 : pick([1, 2]);
+      w[0] = randInt(1, level === 'easy' ? 4 : 5);
+      facts.push({ left: [{ item: 0, count: baseCount }], right: [{ item: 'w', weight: w[0] * baseCount }], solve: 0 });
+      let ok = true;
+      for (let i = 1; i < cfg.items && ok; i++) {
+        let made = false;
+        for (let t = 0; t < 200 && !made; t++) {
+          const c = cfg.multiLeft ? pick([1, 1, 2, 3]) : 1;
+          const extraItem = cfg.extra && i >= 2 && Math.random() < 0.6 ? randInt(0, i - 1) : null;
+          // Right side: a few known items (mostly the most recent one).
+          const right = {};
+          const pieces = randInt(level === 'easy' ? 2 : 1, cfg.maxRight);
+          for (let k = 0; k < pieces; k++) {
+            const it = Math.random() < 0.65 ? i - 1 : randInt(0, i - 1);
+            right[it] = (right[it] || 0) + 1;
+          }
+          if (extraItem != null && right[extraItem]) continue; // keep the same item off both sides
+          const T = Object.keys(right).reduce((s, k) => s + w[k] * right[k], 0);
+          const E = extraItem != null ? w[extraItem] : 0;
+          if (T - E <= 0 || (T - E) % c !== 0) continue;
+          const wi = (T - E) / c;
+          if (w.includes(wi) || wi > 40) continue;
+          if (c === 1 && pieces === 1 && extraItem == null) continue; // "A = B" is too dull
+          w[i] = wi;
+          const leftSide = [{ item: i, count: c }];
+          if (extraItem != null) leftSide.push({ item: extraItem, count: 1 });
+          facts.push({ left: leftSide, right: Object.keys(right).map(k => ({ item: +k, count: right[k] })), solve: i, T, E, c, extraItem });
+          made = true;
+        }
+        if (!made) ok = false;
+      }
+      if (!ok) continue;
+      const target = cfg.items - 1;
+      return { icons, w, facts, target, answer: w[target] };
+    }
+    return generate(level);
+  }
+
+  function sideEl(side, icons) {
+    const parts = [];
+    for (const p of side) {
+      if (p.item === 'w') parts.push(h('span', { class: 'weight', text: p.weight }));
+      else for (let k = 0; k < p.count; k++) parts.push(h('span', { class: 'thing', text: icons[p.item] }));
+    }
+    return h('div', { class: 'pan' }, parts);
+  }
+
+  function explain(p) {
+    const lines = [];
+    for (const f of p.facts) {
+      const icon = p.icons[f.solve];
+      if (f.solve === 0) {
+        const total = f.right[0].weight; const cnt = f.left[0].count;
+        lines.push(cnt > 1
+          ? m(cnt + ' × ' + icon + ' = ' + total) + L(', so one ', '، إذن ') + m(icon + ' = ' + total + ' ÷ ' + cnt + ' = ' + p.w[0]) + '.'
+          : m(icon + ' = ' + total) + '.');
+        continue;
+      }
+      const rightSum = f.right.map(r => (r.count > 1 ? r.count + '×' : '') + p.w[r.item]).join(' + ');
+      let s = L('One side weighs ', 'إحدى الكفتين تزن ') + m(rightSum + ' = ' + f.T) + '. ';
+      if (f.extraItem != null) s += L('Take away ', 'اطرح ') + p.icons[f.extraItem] + ' (' + p.w[f.extraItem] + ')' + L(' on the other side: ', ' الموجودة في الكفة الأخرى: ') + m(f.T + ' − ' + f.E + ' = ' + (f.T - f.E)) + '. ';
+      if (f.c > 1) s += L('That is ', 'وهذا يساوي ') + m(f.c + ' × ' + icon) + L(', so ', '، إذن ') + m(icon + ' = ' + (f.T - f.E) + ' ÷ ' + f.c + ' = ' + p.w[f.solve]) + '.';
+      else s += L('So ', 'إذن ') + m(icon + ' = ' + p.w[f.solve]) + '.';
+      lines.push(s);
+    }
+    return lines;
+  }
+
+  function start(ctx) {
+    const p = generate(ctx.difficulty);
+    const targetIcon = p.icons[p.target];
+    ctx.setStatus(L('Every scale is perfectly balanced. Number blocks show their own weight.', 'كل ميزان متوازن تمامًا. مكعبات الأرقام تُظهر وزنها.'));
+
+    const opts = numberOptions(p.answer, [p.answer + p.w[0], Math.max(1, p.answer - p.w[0])]);
+    const feedback = h('div', { class: 'feedback' });
+    const steps = h('ol', { class: 'steps hidden' });
+    const optButtons = opts.map(o => h('button', { class: 'option', text: String(o), onclick: () => choose(o) }));
+
+    ctx.board.appendChild(h('div', { class: 'scales' },
+      (ctx.difficulty === 'hard' ? shuffle(p.facts) : p.facts).map(f => h('div', { class: 'scale' },
+        sideEl(f.left, p.icons),
+        h('div', { class: 'fulcrum', 'aria-label': 'balances', text: '⚖️' }),
+        sideEl(f.right, p.icons)
+      )),
+      h('p', { class: 'prompt' }, L('How much does one ', 'كم يزن '), h('span', { class: 'big', text: targetIcon }), L(' weigh?', ' الواحد؟')),
+      h('div', { class: 'options' }, optButtons),
+      feedback,
+      steps
+    ));
+
+    function choose(o) {
+      if (ctx.finished) return;
+      const right = o === p.answer;
+      optButtons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === String(p.answer)) b.classList.add('correct');
+        else if (b.textContent === String(o)) b.classList.add('wrong');
+      });
+      feedback.className = 'feedback ' + (right ? 'good' : 'bad');
+      feedback.textContent = right
+        ? L('✓ Correct, ' + targetIcon + ' weighs ' + p.answer + '.', '✓ صحيح، ' + targetIcon + ' يزن ' + p.answer + '.')
+        : L('✗ ' + targetIcon + ' weighs ' + p.answer + '. Here is how to work it out:', '✗ ' + targetIcon + ' يزن ' + p.answer + '. إليك طريقة الحل:');
+      steps.innerHTML = '';
+      explain(p).forEach(line => steps.appendChild(h('li', { text: line })));
+      steps.classList.remove('hidden');
+      if (right) ctx.win({ message: L('You balanced it out. Working step by step from what you know is the key.', 'أحسنت الموازنة. السر هو التقدّم خطوة بخطوة انطلاقًا مما تعرفه.') });
+      else ctx.lose({ message: L('Start with the scale that has a number block, then use each answer on the next scale.', 'ابدأ بالميزان الذي فيه مكعب رقم، ثم استخدم كل نتيجة في الميزان التالي.') });
+    }
+  }
+
+  LG.register({
+    id: 'scales',
+    name: { en: 'Balance Logic', ar: 'منطق الميزان' },
+    icon: '⚖️',
+    color: '#fdcb6e',
+    tagline: { en: 'Read the balanced scales to find the weight of the mystery fruit.', ar: 'اقرأ الموازين المتوازنة لتعرف وزن الفاكهة الغامضة.' },
+    skill: { en: 'Step-by-step reasoning', ar: 'التفكير خطوة بخطوة' },
+    howTo: { en: [
+      'Each scale is balanced: both sides weigh exactly the same.',
+      'A number block weighs its number. Use it to find the weight of the first fruit, then use that to find the next one.',
+      'Pick the weight of the fruit in the question. After you answer, you will see the steps.'
+    ], ar: [
+      'كل ميزان متوازن: الكفتان لهما الوزن نفسه تمامًا.',
+      'مكعب الرقم يزن الرقم المكتوب عليه. استخدمه لتعرف وزن الفاكهة الأولى، ثم استخدم ذلك لتعرف وزن التالية.',
+      'اختر وزن الفاكهة المطلوبة في السؤال. بعد الإجابة سترى خطوات الحل.'
+    ] },
+    start
+  });
+})();
+</script>
+  <script>
+/* Switchboard: every tap flips a lamp and its neighbours. Light up the whole board. */
+(function () {
+  'use strict';
+  const { h, shuffle, L, m } = LG;
+
+  const SETTINGS = {
+    easy: { n: 3, presses: 2 },
+    medium: { n: 4, presses: 4 },
+    hard: { n: 5, presses: 7 }
+  };
+
+  function start(ctx) {
+    const { n, presses } = SETTINGS[ctx.difficulty];
+    let lamps, initial;
+    do {
+      lamps = new Array(n * n).fill(true);
+      const cells = shuffle(Array.from({ length: n * n }, (_, i) => i)).slice(0, presses);
+      cells.forEach(i => toggle(lamps, i));
+    } while (lamps.every(Boolean));
+    initial = lamps.slice();
+    let moves = 0;
+
+    function toggle(arr, i) {
+      const r = Math.floor(i / n), c = i % n;
+      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < n && cc >= 0 && cc < n) arr[rr * n + cc] = !arr[rr * n + cc];
+      });
+    }
+
+    const cellEls = lamps.map((_, i) => h('button', { class: 'lamp', 'aria-label': L('Lamp ' + (i + 1), 'المصباح ' + (i + 1)), onclick: () => tap(i) }));
+    const info = h('div', { class: 'sb-info' });
+    const resetBtn = h('button', { class: 'btn ghost', text: L('↩ Start over', '↩ ابدأ من جديد'), onclick: reset });
+
+    ctx.setStatus(L('Turn every lamp on. Tapping a lamp flips it and the lamps above, below, left and right of it.', 'أضئ كل المصابيح. الضغط على مصباح يقلبه ويقلب المصابيح التي فوقه وتحته وعن يمينه ويساره.'));
+    ctx.board.appendChild(h('div', { class: 'sb' },
+      h('div', { class: 'sb-grid', style: { gridTemplateColumns: 'repeat(' + n + ', 1fr)' } }, cellEls),
+      info,
+      h('div', { class: 'row-actions' }, resetBtn)
+    ));
+
+    function draw() {
+      cellEls.forEach((el, i) => { el.classList.toggle('on', lamps[i]); el.setAttribute('aria-pressed', lamps[i] ? 'true' : 'false'); });
+      const on = lamps.filter(Boolean).length;
+      info.textContent = L('Moves: ' + moves + '  ·  Best possible: ' + presses + ' or fewer  ·  Lit: ' + on + '/' + (n * n),
+        'الحركات: ' + moves + '  ·  أفضل نتيجة ممكنة: ' + presses + ' أو أقل  ·  المضاءة: ' + m(on + '/' + (n * n)));
+    }
+
+    function tap(i) {
+      if (ctx.finished) return;
+      toggle(lamps, i); moves++;
+      cellEls[i].classList.remove('pulse'); void cellEls[i].offsetWidth; cellEls[i].classList.add('pulse');
+      draw();
+      if (lamps.every(Boolean)) {
+        cellEls.forEach(el => { el.disabled = true; }); resetBtn.disabled = true;
+        ctx.win({ message: L('All lamps on in ' + moves + ' moves.' + (moves <= presses ? ' That is as efficient as it gets!' : ' Can you do it in ' + presses + ' next time?'),
+          'أضأت كل المصابيح. عدد الحركات: ' + moves + '.' + (moves <= presses ? ' هذه أفضل نتيجة ممكنة!' : ' هل تستطيع فعلها في ' + presses + ' حركات في المرة القادمة؟')) });
+      }
+    }
+
+    function reset() { if (ctx.finished) return; lamps = initial.slice(); moves = 0; draw(); }
+
+    draw();
+  }
+
+  LG.register({
+    id: 'switchboard',
+    name: { en: 'Switchboard', ar: 'لوحة المصابيح' },
+    icon: '💡',
+    color: '#e84393',
+    tagline: { en: 'Each tap flips a lamp and its neighbours. Can you light them all?', ar: 'كل ضغطة تقلب المصباح وجيرانه. هل تستطيع إضاءتها كلها؟' },
+    skill: { en: 'Planning ahead', ar: 'التخطيط المسبق' },
+    howTo: { en: [
+      'Your goal is to turn every lamp on.',
+      'Tapping a lamp flips it (on becomes off, off becomes on) and also flips the lamps directly above, below, left and right of it.',
+      'Think before you tap: tapping the same lamp twice undoes it. Try to finish in as few moves as you can.'
+    ], ar: [
+      'هدفك أن تضيء كل المصابيح.',
+      'الضغط على مصباح يقلبه (المضاء ينطفئ والمطفأ يضيء)، ويقلب أيضًا المصابيح الملاصقة له من فوق وتحت واليمين واليسار.',
+      'فكّر قبل أن تضغط: الضغط على المصباح نفسه مرتين يلغي أثره. حاول أن تنهي بأقل عدد ممكن من الحركات.'
+    ] },
+    start
+  });
+})();
+</script>
+  <script>
+/* Logic Lab app shell: home screen, game screen, difficulty, language, progress. */
+(function () {
+  'use strict';
+  const { h, store, games, L, loc } = LG;
+
+  const LEVELS = [
+    { id: 'easy', label: { en: 'Easy', ar: 'سهل' }, hint: { en: 'Ages 6+', ar: 'من 6 سنوات' } },
+    { id: 'medium', label: { en: 'Medium', ar: 'متوسط' }, hint: { en: 'Ages 10+', ar: 'من 10 سنوات' } },
+    { id: 'hard', label: { en: 'Hard', ar: 'صعب' }, hint: { en: 'Ages 14+ and adults', ar: 'من 14 سنة والكبار' } }
+  ];
+
+  const root = document.getElementById('app');
+  let difficulty = store.get('difficulty', 'easy');
+  if (!LEVELS.some(l => l.id === difficulty)) difficulty = 'easy';
+  let cleanup = null;
+
+  function levelName(id) { return loc(LEVELS.find(l => l.id === id).label); }
+
+  /* ---------- progress ---------- */
+  function getStats() { return store.get('stats', {}); }
+  function statFor(gameId, level) {
+    const s = getStats();
+    return (s[gameId] && s[gameId][level]) || { played: 0, solved: 0, streak: 0, bestStreak: 0 };
+  }
+  function record(gameId, level, solved) {
+    const s = getStats();
+    s[gameId] = s[gameId] || {};
+    const cur = s[gameId][level] || { played: 0, solved: 0, streak: 0, bestStreak: 0 };
+    cur.played++;
+    if (solved) { cur.solved++; cur.streak++; cur.bestStreak = Math.max(cur.bestStreak, cur.streak); }
+    else cur.streak = 0;
+    s[gameId][level] = cur;
+    store.set('stats', s);
+    return cur;
+  }
+  function totalSolved() {
+    const s = getStats();
+    let n = 0;
+    for (const g of Object.keys(s)) for (const l of Object.keys(s[g])) n += s[g][l].solved || 0;
+    return n;
+  }
+
+  function setDifficulty(level) {
+    difficulty = level;
+    store.set('difficulty', level);
+  }
+
+  function difficultyPicker(onChange) {
+    return h('div', { class: 'levels', role: 'radiogroup', 'aria-label': L('Difficulty', 'المستوى') },
+      LEVELS.map(l => h('button', {
+        class: 'level level-' + l.id + (l.id === difficulty ? ' active' : ''),
+        role: 'radio',
+        'aria-checked': l.id === difficulty ? 'true' : 'false',
+        onclick: () => { setDifficulty(l.id); onChange(); }
+      }, h('span', { class: 'level-name', text: loc(l.label) }), h('span', { class: 'level-hint', text: loc(l.hint) })))
+    );
+  }
+
+  function langSwitch() {
+    return h('button', {
+      class: 'lang-switch',
+      lang: LG.lang === 'ar' ? 'en' : 'ar',
+      'aria-label': L('التبديل إلى العربية', 'Switch to English'),
+      text: LG.lang === 'ar' ? '🌐 English' : '🌐 العربية',
+      onclick: () => { LG.setLang(LG.lang === 'ar' ? 'en' : 'ar'); route(); }
+    });
+  }
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    runCleanup();
+    document.title = L('Logic Lab: puzzles for curious minds', 'مختبر المنطق: ألغاز للعقول الفضولية');
+    root.innerHTML = '';
+    const solved = totalSolved();
+    root.appendChild(h('div', { class: 'home' },
+      h('div', { class: 'home-top' }, langSwitch()),
+      h('header', { class: 'hero' },
+        h('div', { class: 'logo', 'aria-hidden': 'true', text: '🧠' }),
+        h('h1', { text: L('Logic Lab', 'مختبر المنطق') }),
+        h('p', { class: 'tagline', text: L('Puzzles that grow your thinking. Pick a level, pick a game, and train your brain.', 'ألغاز تنمّي تفكيرك. اختر مستوى، ثم اختر لعبة، ودرّب عقلك.') }),
+        h('div', { class: 'total', text: solved
+          ? L('⭐ ' + solved + ' puzzle' + (solved === 1 ? '' : 's') + ' solved so far', '⭐ عدد الألغاز التي حللتها: ' + solved)
+          : L('⭐ Solve puzzles to collect stars', '⭐ حلّ الألغاز لتجمع النجوم') })
+      ),
+      h('section', { class: 'level-section' },
+        h('h2', { class: 'section-title', text: L('Choose your level', 'اختر مستواك') }),
+        difficultyPicker(renderHome)
+      ),
+      h('section', { class: 'cards' },
+        games.map(g => {
+          const st = statFor(g.id, difficulty);
+          return h('a', { class: 'card', href: '#' + g.id, style: { '--accent': g.color } },
+            h('div', { class: 'card-icon', 'aria-hidden': 'true', text: g.icon }),
+            h('div', { class: 'card-body' },
+              h('h3', { text: loc(g.name) }),
+              h('p', { text: loc(g.tagline) }),
+              h('div', { class: 'card-meta' },
+                h('span', { class: 'skill', text: loc(g.skill) }),
+                h('span', { class: 'solved', text: st.solved ? '⭐ ' + st.solved : '' })
+              )
+            )
+          );
+        })
+      ),
+      h('footer', { class: 'foot' },
+        h('p', { text: L('Every puzzle is freshly generated, so there is always a new one to try. Progress is saved on this device.', 'كل لغز يُصنع من جديد، لذلك يوجد دائمًا لغز جديد تجرّبه. يُحفظ تقدّمك على هذا الجهاز.') })
+      )
+    ));
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- game screen ---------- */
+  function renderGame(game) {
+    runCleanup();
+    document.title = loc(game.name) + ' · ' + L('Logic Lab', 'مختبر المنطق');
+    root.innerHTML = '';
+
+    const statusEl = h('div', { class: 'status', role: 'status' });
+    const board = h('div', { class: 'board' });
+    const result = h('div', { class: 'result hidden' });
+    const howPanel = h('div', { class: 'howto hidden' },
+      h('h3', { text: L('How to play', 'طريقة اللعب') }),
+      loc(game.howTo).map(p => h('p', { text: p })),
+      h('p', { class: 'skill-note', text: L('🧩 Skill you practise: ', '🧩 المهارة التي تتدرّب عليها: ') + loc(game.skill) })
+    );
+    const badge = h('span', { class: 'badge' });
+
+    function updateBadge() {
+      const st = statFor(game.id, difficulty);
+      badge.textContent = '⭐ ' + st.solved + (st.streak > 1 ? '  🔥 ' + st.streak : '');
+      badge.title = L('Solved on ' + levelName(difficulty), 'المحلولة في مستوى ' + levelName(difficulty));
+    }
+
+    const levelsWrap = h('div', { class: 'game-levels' });
+    function drawLevels() {
+      levelsWrap.innerHTML = '';
+      levelsWrap.appendChild(difficultyPicker(() => { drawLevels(); updateBadge(); start(); }));
+    }
+
+    const screen = h('div', { class: 'game', style: { '--accent': game.color } },
+      h('div', { class: 'topbar' },
+        h('a', { class: 'back', href: '#home', 'aria-label': L('Back to all games', 'العودة إلى كل الألعاب'), text: L('← Games', '→ الألعاب') }),
+        h('h1', {}, h('span', { 'aria-hidden': 'true', text: game.icon + ' ' }), loc(game.name)),
+        badge
+      ),
+      levelsWrap,
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn ghost', onclick: () => howPanel.classList.toggle('hidden'), text: L('❓ How to play', '❓ طريقة اللعب') }),
+        h('button', { class: 'btn ghost', onclick: () => start(), text: L('🔄 New puzzle', '🔄 لغز جديد') }),
+        langSwitch()
+      ),
+      howPanel,
+      statusEl,
+      board,
+      result
+    );
+    root.appendChild(screen);
+    drawLevels();
+    updateBadge();
+
+    // First visit to a game: open the instructions.
+    const seen = store.get('seen', {});
+    if (!seen[game.id]) { howPanel.classList.remove('hidden'); seen[game.id] = true; store.set('seen', seen); }
+
+    function finish(solved, opts) {
+      opts = opts || {};
+      const st = record(game.id, difficulty, solved);
+      updateBadge();
+      result.innerHTML = '';
+      result.className = 'result ' + (solved ? 'win' : 'lose');
+      const winTitles = L(['🎉 Solved!', '🌟 Brilliant!', '✅ Well reasoned!', '🏆 You cracked it!'], ['🎉 أحسنت!', '🌟 رائع!', '✅ تفكير سليم!', '🏆 لقد حللته!']);
+      result.appendChild(h('div', { class: 'result-title', text: opts.title || (solved ? pick(winTitles) : L('🤔 Not this time', '🤔 ليس هذه المرة')) }));
+      if (opts.message) result.appendChild(h('p', { text: opts.message }));
+      if (solved && st.streak > 1) result.appendChild(h('p', { class: 'streak', text: L('🔥 ' + st.streak + ' in a row on ' + levelName(difficulty) + '!', '🔥 ' + st.streak + ' على التوالي في مستوى ' + levelName(difficulty) + '!') }));
+      result.appendChild(h('div', { class: 'result-actions' },
+        h('button', { class: 'btn primary', onclick: () => start(), text: solved ? L('Next puzzle →', 'اللغز التالي ←') : L('Try another →', 'جرّب لغزًا آخر ←') }),
+        h('a', { class: 'btn ghost', href: '#home', text: L('All games', 'كل الألعاب') })
+      ));
+      setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    }
+
+    function start() {
+      runCleanup();
+      board.innerHTML = '';
+      statusEl.textContent = '';
+      statusEl.className = 'status';
+      result.className = 'result hidden';
+      result.innerHTML = '';
+      let done = false;
+      const ctx = {
+        board,
+        difficulty,
+        setStatus(text, kind) { statusEl.textContent = text || ''; statusEl.className = 'status' + (kind ? ' ' + kind : ''); },
+        win(opts) { if (done) return; done = true; finish(true, opts); },
+        lose(opts) { if (done) return; done = true; finish(false, opts); },
+        get finished() { return done; }
+      };
+      const c = game.start(ctx);
+      cleanup = typeof c === 'function' ? c : null;
+    }
+
+    start();
+    window.scrollTo(0, 0);
+  }
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function runCleanup() {
+    if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } }
+    cleanup = null;
+  }
+
+  /* ---------- routing ---------- */
+  function route() {
+    const id = location.hash.replace(/^#\/?/, '');
+    const game = games.find(g => g.id === id);
+    if (game) renderGame(game); else renderHome();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
